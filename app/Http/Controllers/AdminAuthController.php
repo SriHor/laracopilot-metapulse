@@ -8,22 +8,22 @@ class AdminAuthController extends Controller
 {
     private $adminUsers = [
         [
-            'email' => 'admin@theater.com',
+            'email' => 'admin@business.com',
             'password' => 'admin123',
             'name' => 'System Administrator',
             'role' => 'admin'
         ],
         [
-            'email' => 'manager@theater.com',
+            'email' => 'manager@business.com',
             'password' => 'manager123',
-            'name' => 'Theater Manager',
+            'name' => 'Business Manager',
             'role' => 'manager'
         ],
         [
-            'email' => 'staff@theater.com',
-            'password' => 'staff123',
-            'name' => 'Theater Staff',
-            'role' => 'staff'
+            'email' => 'supervisor@business.com',
+            'password' => 'supervisor123',
+            'name' => 'Operations Supervisor',
+            'role' => 'supervisor'
         ]
     ];
 
@@ -38,8 +38,8 @@ class AdminAuthController extends Controller
 
     public function login(Request $request)
     {
-        $email = $request->email;
-        $password = $request->password;
+        $email = $request->input('email');
+        $password = $request->input('password');
 
         foreach ($this->adminUsers as $user) {
             if ($user['email'] === $email && $user['password'] === $password) {
@@ -51,12 +51,12 @@ class AdminAuthController extends Controller
             }
         }
 
-        return back()->withErrors(['email' => 'Invalid credentials']);
+        return back()->with('error', 'Invalid credentials');
     }
 
     public function logout()
     {
-        session()->forget(['admin_logged_in', 'admin_user']);
+        session()->flush();
         return redirect()->route('admin.login');
     }
 }

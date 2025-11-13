@@ -2,76 +2,75 @@
 
 @section('title', 'Dashboard - Admin Panel')
 @section('page-title', 'Dashboard')
-@section('page-description', 'Overview of theater management system')
+@section('page-description', 'Overview of your business performance')
 
 @section('content')
 <!-- Stats Cards -->
 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-    <div class="stat-card rounded-2xl p-6 card-shadow hover-scale">
+    @foreach($data['stats'] as $stat)
+    <div class="admin-card rounded-xl p-6 stat-card">
         <div class="flex items-center justify-between">
             <div>
-                <p class="text-gray-600 text-sm font-medium">Total Theaters</p>
-                <p class="text-3xl font-bold text-gray-800">{{ $data['total_theaters'] }}</p>
+                <p class="text-sm font-medium text-gray-600">{{ $stat['title'] }}</p>
+                <p class="text-3xl font-bold text-gray-900">{{ $stat['value'] }}</p>
+                <p class="text-sm text-green-600 font-medium">{{ $stat['change'] }}</p>
             </div>
-            <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
-                <i class="fas fa-building text-blue-600 text-xl"></i>
+            <div class="w-12 h-12 bg-gradient-to-r from-{{ $stat['color'] }}-500 to-{{ $stat['color'] }}-600 rounded-lg flex items-center justify-center">
+                @if($stat['color'] == 'blue')
+                    <i class="fas fa-users text-white text-xl"></i>
+                @elseif($stat['color'] == 'green')
+                    <i class="fas fa-shopping-cart text-white text-xl"></i>
+                @elseif($stat['color'] == 'purple')
+                    <i class="fas fa-dollar-sign text-white text-xl"></i>
+                @else
+                    <i class="fas fa-box text-white text-xl"></i>
+                @endif
             </div>
         </div>
     </div>
+    @endforeach
+</div>
 
-    <div class="stat-card rounded-2xl p-6 card-shadow hover-scale">
-        <div class="flex items-center justify-between">
-            <div>
-                <p class="text-gray-600 text-sm font-medium">Total Events</p>
-                <p class="text-3xl font-bold text-gray-800">{{ $data['total_events'] }}</p>
-            </div>
-            <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
-                <i class="fas fa-calendar-alt text-green-600 text-xl"></i>
-            </div>
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+    <!-- Revenue Chart -->
+    <div class="admin-card rounded-xl p-6">
+        <h3 class="text-lg font-semibold text-gray-800 mb-4">Revenue Overview</h3>
+        <div style="width: 100%; height: 300px;">
+            <canvas id="revenueChart"></canvas>
         </div>
     </div>
 
-    <div class="stat-card rounded-2xl p-6 card-shadow hover-scale">
-        <div class="flex items-center justify-between">
-            <div>
-                <p class="text-gray-600 text-sm font-medium">Total Bookings</p>
-                <p class="text-3xl font-bold text-gray-800">{{ $data['total_bookings'] }}</p>
-            </div>
-            <div class="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center">
-                <i class="fas fa-ticket-alt text-purple-600 text-xl"></i>
-            </div>
-        </div>
-    </div>
-
-    <div class="stat-card rounded-2xl p-6 card-shadow hover-scale">
-        <div class="flex items-center justify-between">
-            <div>
-                <p class="text-gray-600 text-sm font-medium">Revenue</p>
-                <p class="text-3xl font-bold text-gray-800">₹{{ number_format($data['total_revenue']) }}</p>
-            </div>
-            <div class="w-12 h-12 bg-yellow-100 rounded-full flex items-center justify-center">
-                <i class="fas fa-rupee-sign text-yellow-600 text-xl"></i>
-            </div>
+    <!-- Customer Distribution -->
+    <div class="admin-card rounded-xl p-6">
+        <h3 class="text-lg font-semibold text-gray-800 mb-4">Customer Distribution</h3>
+        <div style="width: 100%; height: 300px;">
+            <canvas id="customerChart"></canvas>
         </div>
     </div>
 </div>
 
 <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-    <!-- Recent Bookings -->
-    <div class="bg-white rounded-2xl card-shadow p-6">
-        <h3 class="text-xl font-bold text-gray-800 mb-6">Recent Bookings</h3>
+    <!-- Recent Orders -->
+    <div class="admin-card rounded-xl p-6">
+        <div class="flex justify-between items-center mb-4">
+            <h3 class="text-lg font-semibold text-gray-800">Recent Orders</h3>
+            <a href="{{ route('admin.orders') }}" class="text-blue-600 hover:text-blue-800 text-sm font-medium">View All</a>
+        </div>
         <div class="space-y-4">
-            @foreach($data['recent_bookings'] as $booking)
-            <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+            @foreach($data['recent_orders'] as $order)
+            <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors duration-300">
                 <div>
-                    <h4 class="font-semibold text-gray-800">{{ $booking['customer'] }}</h4>
-                    <p class="text-gray-600 text-sm">{{ $booking['event'] }}</p>
-                    <p class="text-gray-500 text-xs">{{ $booking['theater'] }} • {{ $booking['booking_date'] }}</p>
+                    <p class="font-medium text-gray-800">{{ $order['id'] }}</p>
+                    <p class="text-sm text-gray-600">{{ $order['customer'] }}</p>
                 </div>
                 <div class="text-right">
-                    <p class="font-bold text-gray-800">₹{{ number_format($booking['amount']) }}</p>
-                    <span class="px-2 py-1 text-xs rounded-full {{ $booking['status'] === 'confirmed' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800' }}">
-                        {{ ucfirst($booking['status']) }}
+                    <p class="font-semibold text-gray-800">{{ $order['amount'] }}</p>
+                    <span class="inline-block px-2 py-1 text-xs rounded-full
+                        @if($order['status'] == 'Completed') bg-green-100 text-green-800
+                        @elseif($order['status'] == 'Processing') bg-blue-100 text-blue-800
+                        @elseif($order['status'] == 'Shipped') bg-purple-100 text-purple-800
+                        @else bg-yellow-100 text-yellow-800 @endif">
+                        {{ $order['status'] }}
                     </span>
                 </div>
             </div>
@@ -79,50 +78,90 @@
         </div>
     </div>
 
-    <!-- Revenue Chart -->
-    <div class="bg-white rounded-2xl card-shadow p-6">
-        <h3 class="text-xl font-bold text-gray-800 mb-6">Monthly Revenue</h3>
-        <canvas id="revenueChart" width="400" height="300"></canvas>
+    <!-- Top Products -->
+    <div class="admin-card rounded-xl p-6">
+        <div class="flex justify-between items-center mb-4">
+            <h3 class="text-lg font-semibold text-gray-800">Top Products</h3>
+            <a href="{{ route('admin.products') }}" class="text-blue-600 hover:text-blue-800 text-sm font-medium">View All</a>
+        </div>
+        <div class="space-y-4">
+            @foreach($data['top_products'] as $product)
+            <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors duration-300">
+                <div>
+                    <p class="font-medium text-gray-800">{{ $product['name'] }}</p>
+                    <p class="text-sm text-gray-600">{{ $product['sales'] }} sales</p>
+                </div>
+                <div class="text-right">
+                    <p class="font-semibold text-gray-800">{{ $product['revenue'] }}</p>
+                </div>
+            </div>
+            @endforeach
+        </div>
     </div>
 </div>
 
 <script>
-document.addEventListener('DOMContentLoaded', function() {
-    const ctx = document.getElementById('revenueChart').getContext('2d');
-    new Chart(ctx, {
-        type: 'line',
-        data: {
-            labels: {!! json_encode($data['revenue_chart']['labels']) !!},
-            datasets: [{
-                label: 'Revenue (₹)',
-                data: {!! json_encode($data['revenue_chart']['data']) !!},
-                borderColor: 'rgb(147, 51, 234)',
-                backgroundColor: 'rgba(147, 51, 234, 0.1)',
-                borderWidth: 3,
-                fill: true,
-                tension: 0.4
-            }]
+// Revenue Chart
+const revenueCtx = document.getElementById('revenueChart').getContext('2d');
+new Chart(revenueCtx, {
+    type: 'line',
+    data: {
+        labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+        datasets: [{
+            label: 'Revenue',
+            data: [65000, 72000, 68000, 85000, 91000, 89000],
+            borderColor: 'rgb(59, 130, 246)',
+            backgroundColor: 'rgba(59, 130, 246, 0.1)',
+            tension: 0.4,
+            fill: true
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                display: false
+            }
         },
-        options: {
-            responsive: false,
-            maintainAspectRatio: false,
-            plugins: {
-                legend: {
-                    display: false
-                }
-            },
-            scales: {
-                y: {
-                    beginAtZero: true,
-                    ticks: {
-                        callback: function(value) {
-                            return '₹' + value.toLocaleString();
-                        }
+        scales: {
+            y: {
+                beginAtZero: true,
+                ticks: {
+                    callback: function(value) {
+                        return '$' + value.toLocaleString();
                     }
                 }
             }
         }
-    });
+    }
+});
+
+// Customer Chart
+const customerCtx = document.getElementById('customerChart').getContext('2d');
+new Chart(customerCtx, {
+    type: 'doughnut',
+    data: {
+        labels: ['New Customers', 'Returning Customers', 'Premium Customers'],
+        datasets: [{
+            data: [45, 35, 20],
+            backgroundColor: [
+                'rgb(34, 197, 94)',
+                'rgb(59, 130, 246)',
+                'rgb(147, 51, 234)'
+            ],
+            borderWidth: 0
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                position: 'bottom'
+            }
+        }
+    }
 });
 </script>
 @endsection

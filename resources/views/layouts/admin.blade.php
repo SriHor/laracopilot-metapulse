@@ -3,142 +3,148 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title', 'Admin Panel - Theater Management')</title>
+    <title>@yield('title', 'Admin Panel - BusinessPro')</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
-        .admin-gradient { background: linear-gradient(135deg, #1e3a8a 0%, #3730a3 50%, #581c87 100%); }
-        .sidebar-gradient { background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%); }
-        .card-shadow { box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1); }
-        .hover-scale { transition: all 0.3s ease; }
-        .hover-scale:hover { transform: scale(1.02); }
-        .stat-card { background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%); }
-        .nav-active { background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%); color: white; }
+        .sidebar-gradient { background: linear-gradient(135deg, #1e293b 0%, #334155 100%); }
+        .admin-card { background: linear-gradient(135deg, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0.7) 100%); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.3); }
+        .stat-card { transition: all 0.3s ease; }
+        .stat-card:hover { transform: translateY(-5px); box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04); }
+        .btn-gradient { background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%); transition: all 0.3s ease; }
+        .btn-gradient:hover { background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%); transform: translateY(-2px); box-shadow: 0 10px 20px rgba(59, 130, 246, 0.4); }
+        .sidebar-item { transition: all 0.3s ease; }
+        .sidebar-item:hover { background: rgba(255,255,255,0.1); transform: translateX(5px); }
+        .sidebar-item.active { background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%); box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3); }
+        .glass-effect { background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.2); }
+        .table-hover tbody tr { transition: all 0.3s ease; }
+        .table-hover tbody tr:hover { background: linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(29, 78, 216, 0.05) 100%); transform: scale(1.01); }
     </style>
 </head>
-<body class="bg-gradient-to-br from-gray-50 to-gray-100 min-h-screen">
-    <div class="flex h-screen">
+<body class="bg-gradient-to-br from-slate-100 via-blue-50 to-indigo-100 min-h-screen">
+    <div class="flex">
         <!-- Sidebar -->
-        <div class="sidebar-gradient w-64 shadow-2xl">
-            <div class="p-6 border-b border-gray-700">
-                <div class="flex items-center space-x-3">
-                    <i class="fas fa-theater-masks text-blue-400 text-2xl"></i>
-                    <span class="text-white text-xl font-bold">Admin Panel</span>
-                </div>
+        <div class="sidebar-gradient w-64 min-h-screen shadow-xl">
+            <div class="p-6 border-b border-slate-600">
+                <h1 class="text-2xl font-bold text-white">BusinessPro</h1>
+                <p class="text-slate-300 text-sm mt-1">Admin Panel</p>
             </div>
-
+            
             <nav class="mt-6">
                 <div class="px-4 space-y-2">
-                    <a href="{{ route('admin.dashboard') }}" class="flex items-center px-4 py-3 text-gray-300 rounded-lg hover:bg-gray-700 transition-colors duration-200 {{ Request::routeIs('admin.dashboard') ? 'nav-active' : '' }}">
-                        <i class="fas fa-chart-pie mr-3"></i>
-                        <span>Dashboard</span>
+                    <a href="{{ route('admin.dashboard') }}" class="sidebar-item flex items-center px-4 py-3 text-white rounded-lg {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
+                        <i class="fas fa-tachometer-alt mr-3"></i>
+                        Dashboard
                     </a>
-                    
-                    <a href="{{ route('admin.theaters') }}" class="flex items-center px-4 py-3 text-gray-300 rounded-lg hover:bg-gray-700 transition-colors duration-200 {{ Request::routeIs('admin.theaters') ? 'nav-active' : '' }}">
-                        <i class="fas fa-building mr-3"></i>
-                        <span>Theaters</span>
-                    </a>
-                    
-                    <a href="{{ route('admin.events') }}" class="flex items-center px-4 py-3 text-gray-300 rounded-lg hover:bg-gray-700 transition-colors duration-200 {{ Request::routeIs('admin.events') ? 'nav-active' : '' }}">
-                        <i class="fas fa-calendar-alt mr-3"></i>
-                        <span>Events</span>
-                    </a>
-                    
-                    <a href="{{ route('admin.customers') }}" class="flex items-center px-4 py-3 text-gray-300 rounded-lg hover:bg-gray-700 transition-colors duration-200 {{ Request::routeIs('admin.customers') ? 'nav-active' : '' }}">
+                    <a href="{{ route('admin.customers') }}" class="sidebar-item flex items-center px-4 py-3 text-white rounded-lg {{ request()->routeIs('admin.customers*') ? 'active' : '' }}">
                         <i class="fas fa-users mr-3"></i>
-                        <span>Customers</span>
+                        Customers
                     </a>
-                    
-                    <a href="{{ route('admin.bookings') }}" class="flex items-center px-4 py-3 text-gray-300 rounded-lg hover:bg-gray-700 transition-colors duration-200 {{ Request::routeIs('admin.bookings') ? 'nav-active' : '' }}">
-                        <i class="fas fa-ticket-alt mr-3"></i>
-                        <span>Bookings</span>
+                    <a href="{{ route('admin.orders') }}" class="sidebar-item flex items-center px-4 py-3 text-white rounded-lg {{ request()->routeIs('admin.orders') ? 'active' : '' }}">
+                        <i class="fas fa-shopping-cart mr-3"></i>
+                        Orders
                     </a>
-                    
-                    <a href="{{ route('admin.payments') }}" class="flex items-center px-4 py-3 text-gray-300 rounded-lg hover:bg-gray-700 transition-colors duration-200 {{ Request::routeIs('admin.payments') ? 'nav-active' : '' }}">
-                        <i class="fas fa-credit-card mr-3"></i>
-                        <span>Payments</span>
+                    <a href="{{ route('admin.products') }}" class="sidebar-item flex items-center px-4 py-3 text-white rounded-lg {{ request()->routeIs('admin.products') ? 'active' : '' }}">
+                        <i class="fas fa-box mr-3"></i>
+                        Products
                     </a>
-                    
-                    <a href="{{ route('admin.users') }}" class="flex items-center px-4 py-3 text-gray-300 rounded-lg hover:bg-gray-700 transition-colors duration-200 {{ Request::routeIs('admin.users') ? 'nav-active' : '' }}">
-                        <i class="fas fa-user-shield mr-3"></i>
-                        <span>Users</span>
-                    </a>
-                    
-                    <a href="{{ route('admin.reports') }}" class="flex items-center px-4 py-3 text-gray-300 rounded-lg hover:bg-gray-700 transition-colors duration-200 {{ Request::routeIs('admin.reports') ? 'nav-active' : '' }}">
+                    <a href="{{ route('admin.analytics') }}" class="sidebar-item flex items-center px-4 py-3 text-white rounded-lg {{ request()->routeIs('admin.analytics') ? 'active' : '' }}">
                         <i class="fas fa-chart-bar mr-3"></i>
-                        <span>Reports</span>
+                        Analytics
                     </a>
-                    
-                    <a href="{{ route('admin.settings') }}" class="flex items-center px-4 py-3 text-gray-300 rounded-lg hover:bg-gray-700 transition-colors duration-200 {{ Request::routeIs('admin.settings') ? 'nav-active' : '' }}">
+                    <a href="#" onclick="alert('Reports coming soon!')" class="sidebar-item flex items-center px-4 py-3 text-white rounded-lg">
+                        <i class="fas fa-file-alt mr-3"></i>
+                        Reports
+                    </a>
+                    <a href="{{ route('admin.settings') }}" class="sidebar-item flex items-center px-4 py-3 text-white rounded-lg {{ request()->routeIs('admin.settings') ? 'active' : '' }}">
                         <i class="fas fa-cog mr-3"></i>
-                        <span>Settings</span>
+                        Settings
                     </a>
+                </div>
+                
+                <div class="px-4 mt-8">
+                    <div class="border-t border-slate-600 pt-4">
+                        <a href="{{ route('home') }}" class="sidebar-item flex items-center px-4 py-3 text-white rounded-lg">
+                            <i class="fas fa-globe mr-3"></i>
+                            Back to Website
+                        </a>
+                        <form action="{{ route('admin.logout') }}" method="POST" class="mt-2">
+                            @csrf
+                            <button type="submit" class="sidebar-item flex items-center px-4 py-3 text-white rounded-lg w-full text-left">
+                                <i class="fas fa-sign-out-alt mr-3"></i>
+                                Logout
+                            </button>
+                        </form>
+                    </div>
                 </div>
             </nav>
-
-            <div class="absolute bottom-4 left-4 right-4">
-                <div class="bg-gray-800 rounded-lg p-4">
-                    <div class="flex items-center space-x-3 mb-3">
-                        <div class="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center">
-                            <i class="fas fa-user text-white text-sm"></i>
-                        </div>
-                        <div>
-                            <p class="text-white text-sm font-medium">{{ session('admin_user.name', 'Admin User') }}</p>
-                            <p class="text-gray-400 text-xs">{{ session('admin_user.role', 'admin') }}</p>
-                        </div>
-                    </div>
-                    <form action="{{ route('admin.logout') }}" method="POST">
-                        @csrf
-                        <button type="submit" class="w-full bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg text-sm transition-colors duration-200">
-                            <i class="fas fa-sign-out-alt mr-2"></i>Logout
-                        </button>
-                    </form>
-                </div>
-            </div>
         </div>
 
         <!-- Main Content -->
-        <div class="flex-1 flex flex-col overflow-hidden">
-            <!-- Header -->
-            <header class="bg-white shadow-lg border-b">
-                <div class="flex items-center justify-between px-6 py-4">
+        <div class="flex-1">
+            <!-- Top Header -->
+            <div class="bg-white/90 backdrop-blur-md shadow-lg border-b border-white/20 p-6">
+                <div class="flex justify-between items-center">
                     <div>
-                        <h1 class="text-2xl font-bold text-gray-800">@yield('page-title', 'Dashboard')</h1>
-                        <p class="text-gray-600 mt-1">@yield('page-description', 'Welcome to the admin panel')</p>
+                        <h2 class="text-2xl font-bold text-gray-800">@yield('page-title', 'Dashboard')</h2>
+                        <p class="text-gray-600 mt-1">@yield('page-description', 'Welcome to your admin panel')</p>
                     </div>
-                    
                     <div class="flex items-center space-x-4">
-                        <a href="{{ route('home') }}" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition-colors duration-200">
-                            <i class="fas fa-external-link-alt mr-2"></i>View Website
-                        </a>
+                        <div class="text-right">
+                            <p class="text-sm text-gray-600">Welcome back,</p>
+                            <p class="font-semibold text-gray-800">{{ session('admin_user.name', 'Administrator') }}</p>
+                        </div>
+                        <div class="w-10 h-10 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full flex items-center justify-center text-white font-semibold">
+                            {{ substr(session('admin_user.name', 'A'), 0, 1) }}
+                        </div>
                     </div>
                 </div>
-            </header>
+            </div>
 
             <!-- Page Content -->
-            <main class="flex-1 overflow-y-auto p-6">
+            <div class="p-6">
+                @if(session('success'))
+                    <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded mb-6">
+                        {{ session('success') }}
+                    </div>
+                @endif
+
+                @if(session('error'))
+                    <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-6">
+                        {{ session('error') }}
+                    </div>
+                @endif
+
                 @yield('content')
-            </main>
+            </div>
         </div>
     </div>
 
     <script>
         $(document).ready(function() {
-            // Add smooth transitions to all elements
-            $('.hover-scale').hover(
-                function() { $(this).addClass('transform scale-105'); },
-                function() { $(this).removeClass('transform scale-105'); }
+            // Add hover effects to cards
+            $('.stat-card').hover(
+                function() {
+                    $(this).addClass('shadow-xl');
+                },
+                function() {
+                    $(this).removeClass('shadow-xl');
+                }
             );
 
-            // Auto-refresh dashboard data every 30 seconds
-            if (window.location.pathname === '/admin/dashboard') {
-                setInterval(function() {
-                    // In real application, this would refresh dashboard data
-                    console.log('Dashboard data refreshed');
-                }, 30000);
-            }
+            // Confirm delete actions
+            $('.delete-btn').click(function(e) {
+                if (!confirm('Are you sure you want to delete this item?')) {
+                    e.preventDefault();
+                }
+            });
+
+            // Auto-hide alerts after 5 seconds
+            setTimeout(function() {
+                $('.alert').fadeOut();
+            }, 5000);
         });
     </script>
 </body>
